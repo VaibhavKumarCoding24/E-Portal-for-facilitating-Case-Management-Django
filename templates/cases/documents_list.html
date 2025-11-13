@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Documents - Case Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-file-alt"></i> Documents</h2>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-10">
+                <input type="text" name="search" class="form-control" placeholder="Search by document title or case number" value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i> Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if documents %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead style="background-color: #f3f4f6;">
+            <tr>
+                <th><i class="fas fa-file"></i> Title</th>
+                <th>Case Number</th>
+                <th>Type</th>
+                <th>Uploaded By</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for document in documents %}
+            <tr>
+                <td>
+                    <strong>{{ document.title }}</strong>
+                    {% if document.description %}
+                    <br><small class="text-muted">{{ document.description|truncatewords:15 }}</small>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'case_detail' document.case.id %}">{{ document.case.case_number }}</a>
+                </td>
+                <td><span class="badge bg-secondary">{{ document.get_document_type_display }}</span></td>
+                <td>{{ document.uploaded_by.get_full_name }}</td>
+                <td>{{ document.uploaded_at|date:"M d, Y" }}</td>
+                <td>
+                    <a href="{% url 'download_document' document.id %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-download"></i> Download
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <i class="fas fa-info-circle"></i> No documents found.
+</div>
+{% endif %}
+{% endblock %}

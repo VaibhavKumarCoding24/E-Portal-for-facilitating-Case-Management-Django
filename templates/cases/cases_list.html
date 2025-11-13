@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Cases - Case Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-folder"></i> Cases</h2>
+    {% if user.userprofile.role in 'admin,staff,lawyer' %}
+    <a href="{% url 'create_case' %}" class="btn btn-success"><i class="fas fa-plus"></i> Create Case</a>
+    {% endif %}
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search case number or title" value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="case_type" class="form-select">
+                    <option value="">All Case Types</option>
+                    <option value="civil" {% if case_type == 'civil' %}selected{% endif %}>Civil</option>
+                    <option value="criminal" {% if case_type == 'criminal' %}selected{% endif %}>Criminal</option>
+                    <option value="family" {% if case_type == 'family' %}selected{% endif %}>Family</option>
+                    <option value="commercial" {% if case_type == 'commercial' %}selected{% endif %}>Commercial</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="filed" {% if status == 'filed' %}selected{% endif %}>Filed</option>
+                    <option value="in_progress" {% if status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                    <option value="scheduled" {% if status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+                    <option value="hearing" {% if status == 'hearing' %}selected{% endif %}>Hearing</option>
+                    <option value="judgment" {% if status == 'judgment' %}selected{% endif %}>Judgment</option>
+                    <option value="closed" {% if status == 'closed' %}selected{% endif %}>Closed</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i> Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if cases %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead style="background-color: #f3f4f6;">
+            <tr>
+                <th>Case Number</th>
+                <th>Title</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Filed Date</th>
+                <th>Judge</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for case in cases %}
+            <tr>
+                <td><strong>{{ case.case_number }}</strong></td>
+                <td>{{ case.case_title }}</td>
+                <td><span class="badge bg-info">{{ case.get_case_type_display }}</span></td>
+                <td>
+                    {% if case.status == 'filed' %}
+                        <span class="badge bg-secondary">Filed</span>
+                    {% elif case.status == 'in_progress' %}
+                        <span class="badge bg-warning text-dark">In Progress</span>
+                    {% elif case.status == 'scheduled' %}
+                        <span class="badge bg-primary">Scheduled</span>
+                    {% elif case.status == 'hearing' %}
+                        <span class="badge bg-info">Hearing</span>
+                    {% elif case.status == 'judgment' %}
+                        <span class="badge bg-success">Judgment</span>
+                    {% elif case.status == 'closed' %}
+                        <span class="badge bg-dark">Closed</span>
+                    {% endif %}
+                </td>
+                <td>{{ case.filing_date|date:"M d, Y" }}</td>
+                <td>{{ case.judge.get_full_name|default:"Unassigned" }}</td>
+                <td>
+                    <a href="{% url 'case_detail' case.id %}" class="btn btn-sm btn-info"><i class="fas fa-eye"></i> View</a>
+                    {% if user.userprofile.role in 'admin,staff' or case.plaintiff_lawyer == user %}
+                    <a href="{% url 'edit_case' case.id %}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Edit</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info mt-4">
+    <i class="fas fa-info-circle"></i> No cases found.
+</div>
+{% endif %}
+{% endblock %}

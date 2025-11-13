@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Case Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+    <span class="badge bg-info">Role: {{ user.userprofile.get_role_display }}</span>
+</div>
+
+{% if user.userprofile.role == 'client' %}
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="dashboard-stat stat-primary">
+            <h5>{{ cases.count }}</h5>
+            <p class="mb-0">My Cases</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="dashboard-stat stat-warning">
+            <h5>{{ upcoming_hearings.count }}</h5>
+            <p class="mb-0">Upcoming Hearings</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="dashboard-stat stat-success">
+            <h5>{{ unread_count }}</h5>
+            <p class="mb-0">Unread Notifications</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">My Recent Cases</h5>
+    </div>
+    <div class="card-body">
+        {% if cases %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Case Number</th>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for case in cases|slice:":5" %}
+                    <tr>
+                        <td><strong>{{ case.case_number }}</strong></td>
+                        <td>{{ case.case_title }}</td>
+                        <td><span class="badge bg-info">{{ case.get_case_type_display }}</span></td>
+                        <td>
+                            {% if case.status == 'filed' %}
+                                <span class="badge bg-secondary">Filed</span>
+                            {% elif case.status == 'in_progress' %}
+                                <span class="badge bg-warning">In Progress</span>
+                            {% elif case.status == 'scheduled' %}
+                                <span class="badge bg-primary">Scheduled</span>
+                            {% elif case.status == 'hearing' %}
+                                <span class="badge bg-info">Hearing</span>
+                            {% elif case.status == 'judgment' %}
+                                <span class="badge bg-success">Judgment</span>
+                            {% elif case.status == 'closed' %}
+                                <span class="badge bg-dark">Closed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'case_detail' case.id %}" class="btn btn-sm btn-info">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No cases assigned yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% elif user.userprofile.role == 'lawyer' %}
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="dashboard-stat stat-primary">
+            <h5>{{ cases.count }}</h5>
+            <p class="mb-0">Active Cases</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="dashboard-stat stat-warning">
+            <h5>{{ clients.count }}</h5>
+            <p class="mb-0">Clients</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="dashboard-stat stat-success">
+            <h5>{{ unread_count }}</h5>
+            <p class="mb-0">Unread Notifications</p>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'create_case' %}" class="btn btn-primary mb-3"><i class="fas fa-plus"></i> Create New Case</a>
+
+{% elif user.userprofile.role == 'judge' %}
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="dashboard-stat stat-primary">
+            <h5>{{ cases.count }}</h5>
+            <p class="mb-0">Cases Assigned</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="dashboard-stat stat-warning">
+            <h5>{{ upcoming_hearings.count }}</h5>
+            <p class="mb-0">Upcoming Hearings</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="dashboard-stat stat-success">
+            <h5>{{ unread_count }}</h5>
+            <p class="mb-0">Unread Notifications</p>
+        </div>
+    </div>
+</div>
+
+{% elif user.userprofile.role == 'staff' %}
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="dashboard-stat stat-primary">
+            <h5>{{ total_cases }}</h5>
+            <p class="mb-0">Total Cases</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="dashboard-stat stat-warning">
+            <h5>{{ total_hearings }}</h5>
+            <p class="mb-0">Total Hearings</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="dashboard-stat stat-success">
+            <h5>{{ pending_hearings }}</h5>
+            <p class="mb-0">Pending Hearings</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="dashboard-stat stat-danger">
+            <h5>{{ unread_count }}</h5>
+            <p class="mb-0">Notifications</p>
+        </div>
+    </div>
+</div>
+
+{% elif user.userprofile.role == 'admin' %}
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="dashboard-stat stat-primary">
+            <h5>{{ total_users }}</h5>
+            <p class="mb-0">Total Users</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="dashboard-stat stat-warning">
+            <h5>{{ total_cases }}</h5>
+            <p class="mb-0">Total Cases</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="dashboard-stat stat-success">
+            <h5>{{ total_hearings }}</h5>
+            <p class="mb-0">Total Hearings</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="dashboard-stat stat-danger">
+            <h5>{{ unread_count }}</h5>
+            <p class="mb-0">Notifications</p>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'users_list' %}" class="btn btn-primary mb-3"><i class="fas fa-users"></i> Manage Users</a>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Recent Cases</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Case Number</th>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Filed Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for case in recent_cases %}
+                    <tr>
+                        <td><strong>{{ case.case_number }}</strong></td>
+                        <td>{{ case.case_title }}</td>
+                        <td><span class="badge bg-info">{{ case.get_case_type_display }}</span></td>
+                        <td>
+                            {% if case.status == 'filed' %}
+                                <span class="badge bg-secondary">Filed</span>
+                            {% elif case.status == 'in_progress' %}
+                                <span class="badge bg-warning">In Progress</span>
+                            {% elif case.status == 'scheduled' %}
+                                <span class="badge bg-primary">Scheduled</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ case.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ case.filing_date|date:"M d, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}

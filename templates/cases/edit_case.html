@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Case - Case Portal{% endblock %}
+
+{% block content %}
+<a href="{% url 'case_detail' case.id %}" class="btn btn-secondary mb-3"><i class="fas fa-arrow-left"></i> Back to Case</a>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-edit"></i> Edit Case</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Case Number</label>
+                            {{ form.case_number }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Case Type</label>
+                            {{ form.case_type }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Case Title</label>
+                        {{ form.case_title }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        {{ form.description }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Defendant Details</label>
+                        {{ form.defendant_details }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Defendant's Lawyer</label>
+                        {{ form.defendant_lawyer }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Additional Notes</label>
+                        {{ form.notes }}
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Update Case</button>
+                    <a href="{% url 'case_detail' case.id %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

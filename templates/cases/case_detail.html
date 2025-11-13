@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ case.case_number }} - Case Portal{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'cases_list' %}" class="btn btn-secondary mb-3"><i class="fas fa-arrow-left"></i> Back to Cases</a>
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2>{{ case.case_number }}</h2>
+            <p class="text-muted">{{ case.case_title }}</p>
+        </div>
+        <span class="badge bg-primary" style="font-size: 1rem;">{{ case.get_status_display }}</span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Case Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Case Type:</strong>
+                        <p>{{ case.get_case_type_display }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Status:</strong>
+                        <p>{{ case.get_status_display }}</p>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Filing Date:</strong>
+                        <p>{{ case.filing_date|date:"F d, Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Last Updated:</strong>
+                        <p>{{ case.updated_at|date:"F d, Y H:i" }}</p>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Assigned Judge:</strong>
+                        <p>{{ case.judge.get_full_name|default:"Unassigned" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Plaintiff Lawyer:</strong>
+                        <p>{{ case.plaintiff_lawyer.get_full_name|default:"Unassigned" }}</p>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <strong>Description:</strong>
+                    <p>{{ case.description }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>Defendant Details:</strong>
+                    <p>{{ case.defendant_details }}</p>
+                </div>
+                {% if case.notes %}
+                <div class="mb-3">
+                    <strong>Notes:</strong>
+                    <p>{{ case.notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-calendar"></i> Hearings</h5>
+            </div>
+            <div class="card-body">
+                {% if hearings %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Room</th>
+                                <th>Judge</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for hearing in hearings %}
+                            <tr>
+                                <td>{{ hearing.hearing_date|date:"M d, Y H:i" }}</td>
+                                <td>{{ hearing.hearing_room }}</td>
+                                <td>{{ hearing.judge.get_full_name }}</td>
+                                <td>
+                                    {% if hearing.status == 'scheduled' %}
+                                        <span class="badge bg-primary">Scheduled</span>
+                                    {% elif hearing.status == 'in_progress' %}
+                                        <span class="badge bg-warning text-dark">In Progress</span>
+                                    {% elif hearing.status == 'completed' %}
+                                        <span class="badge bg-success">Completed</span>
+                                    {% elif hearing.status == 'cancelled' %}
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    {% elif hearing.status == 'postponed' %}
+                                        <span class="badge bg-info">Postponed</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'hearing_detail' hearing.id %}" class="btn btn-sm btn-info">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No hearings scheduled yet.</p>
+                {% endif %}
+                
+                {% if user.userprofile.role in 'admin,staff,judge' %}
+                <a href="{% url 'create_hearing' case.id %}" class="btn btn-sm btn-success"><i class="fas fa-plus"></i> Schedule Hearing</a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-file"></i> Documents</h5>
+            </div>
+            <div class="card-body">
+                {% if documents %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>Uploaded By</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in documents %}
+                            <tr>
+                                <td>{{ doc.title }}</td>
+                                <td><span class="badge bg-secondary">{{ doc.get_document_type_display }}</span></td>
+                                <td>{{ doc.uploaded_by.get_full_name }}</td>
+                                <td>{{ doc.uploaded_at|date:"M d, Y" }}</td>
+                                <td>
+                                    <a href="{% url 'download_document' doc.id %}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-download"></i> Download
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No documents uploaded yet.</p>
+                {% endif %}
+                
+                <a href="{% url 'upload_document' case.id %}" class="btn btn-sm btn-success"><i class="fas fa-upload"></i> Upload Document</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-users"></i> Parties</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Plaintiff:</strong>
+                    <p>{{ case.plaintiff_client.get_full_name }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>Plaintiff's Lawyer:</strong>
+                    <p>{{ case.plaintiff_lawyer.get_full_name|default:"Unassigned" }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>Defendant:</strong>
+                    <p>{{ case.defendant_details }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>Defendant's Lawyer:</strong>
+                    <p>{{ case.defendant_lawyer|default:"Not specified" }}</p>
+                </div>
+            </div>
+        </div>
+        
+        {% if user.userprofile.role in 'admin,staff' %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-cog"></i> Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'edit_case' case.id %}" class="btn btn-warning w-100 mb-2">
+                    <i class="fas fa-edit"></i> Edit Case
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

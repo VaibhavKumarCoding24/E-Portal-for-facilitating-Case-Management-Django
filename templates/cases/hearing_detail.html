@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Hearing Details - Case Portal{% endblock %}
+
+{% block content %}
+<a href="{% url 'hearings_list' %}" class="btn btn-secondary mb-3"><i class="fas fa-arrow-left"></i> Back to Hearings</a>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-gavel"></i> Hearing Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Case Number:</strong>
+                        <p><a href="{% url 'case_detail' hearing.case.id %}">{{ hearing.case.case_number }}</a></p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Case Title:</strong>
+                        <p>{{ hearing.case.case_title }}</p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Hearing Date:</strong>
+                        <p>{{ hearing.hearing_date|date:"F d, Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Hearing Room:</strong>
+                        <p>{{ hearing.hearing_room }}</p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Assigned Judge:</strong>
+                        <p>{{ hearing.judge.get_full_name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Status:</strong>
+                        <p>
+                            {% if hearing.status == 'scheduled' %}
+                                <span class="badge bg-primary">Scheduled</span>
+                            {% elif hearing.status == 'in_progress' %}
+                                <span class="badge bg-warning text-dark">In Progress</span>
+                            {% elif hearing.status == 'completed' %}
+                                <span class="badge bg-success">Completed</span>
+                            {% elif hearing.status == 'cancelled' %}
+                                <span class="badge bg-danger">Cancelled</span>
+                            {% elif hearing.status == 'postponed' %}
+                                <span class="badge bg-info">Postponed</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                {% if hearing.description %}
+                <div class="mb-3">
+                    <strong>Description:</strong>
+                    <p>{{ hearing.description }}</p>
+                </div>
+                {% endif %}
+                
+                {% if hearing.notes %}
+                <div class="mb-3">
+                    <strong>Notes:</strong>
+                    <p>{{ hearing.notes }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <strong>Participants:</strong>
+                    {% if hearing.participants.all %}
+                    <ul>
+                        {% for participant in hearing.participants.all %}
+                        <li>{{ participant.get_full_name }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted">No participants assigned</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'edit_hearing' hearing.id %}" class="btn btn-warning w-100 mb-2">
+                    <i class="fas fa-edit"></i> Edit Hearing
+                </a>
+                <a href="{% url 'case_detail' hearing.case.id %}" class="btn btn-info w-100">
+                    <i class="fas fa-folder"></i> View Case
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

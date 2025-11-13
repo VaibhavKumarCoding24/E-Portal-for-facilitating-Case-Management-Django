@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Case Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-bell"></i> Notifications</h2>
+    <span class="badge bg-info">{{ notifications.count }} Total</span>
+</div>
+
+{% if notifications %}
+<div class="row">
+    {% for notification in notifications %}
+    <div class="col-md-6 mb-3">
+        <div class="card {% if not notification.is_read %}border-primary{% endif %}">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="mb-1">{{ notification.title }}</h5>
+                        <small class="text-muted">{{ notification.created_at|date:"M d, Y H:i" }}</small>
+                    </div>
+                    {% if notification.notification_type == 'info' %}
+                        <span class="badge bg-info">Info</span>
+                    {% elif notification.notification_type == 'success' %}
+                        <span class="badge bg-success">Success</span>
+                    {% elif notification.notification_type == 'warning' %}
+                        <span class="badge bg-warning text-dark">Warning</span>
+                    {% elif notification.notification_type == 'error' %}
+                        <span class="badge bg-danger">Error</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                <p>{{ notification.message }}</p>
+                {% if notification.related_case %}
+                <p>
+                    <strong>Related Case:</strong> 
+                    <a href="{% url 'case_detail' notification.related_case.id %}">
+                        {{ notification.related_case.case_number }} - {{ notification.related_case.case_title }}
+                    </a>
+                </p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                {% if not notification.is_read %}
+                <button class="btn btn-sm btn-primary mark-read" data-id="{{ notification.id }}">
+                    <i class="fas fa-check"></i> Mark as Read
+                </button>
+                {% else %}
+                <small class="text-success"><i class="fas fa-check-double"></i> Read</small>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+document.querySelectorAll('.mark-read').forEach(button => {
+    button.addEventListener('click', function() {
+        const notifId = this.dataset.id;
+        fetch(`/notifications/${notifId}/read/`, { method: 'POST' })
+            .then(() => location.reload());
+    });
+});
+</script>
+{% else %}
+<div class="alert alert-info">
+    <i class="fas fa-info-circle"></i> You have no notifications.
+</div>
+{% endif %}
+{% endblock %}

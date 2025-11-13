@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Case - Case Portal{% endblock %}
+
+{% block content %}
+<a href="{% url 'cases_list' %}" class="btn btn-secondary mb-3"><i class="fas fa-arrow-left"></i> Back to Cases</a>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Create New Case</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Case Number</label>
+                        {{ form.case_number }}
+                        {% if form.case_number.errors %}<small class="text-danger">{{ form.case_number.errors }}</small>{% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Case Type</label>
+                            {{ form.case_type }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-control" disabled>
+                                <option>Filed</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Case Title</label>
+                        {{ form.case_title }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        {{ form.description }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Defendant Details</label>
+                        {{ form.defendant_details }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Defendant's Lawyer</label>
+                        {{ form.defendant_lawyer }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Additional Notes</label>
+                        {{ form.notes }}
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Create Case</button>
+                    <a href="{% url 'cases_list' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
